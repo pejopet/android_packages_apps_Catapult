@@ -1,4 +1,4 @@
-# Catapult
+# Catapult tv Launcher
 
 ## LightningOS: Material 3 Expressive
 
