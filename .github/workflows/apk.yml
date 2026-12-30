@@ -11,6 +11,21 @@ jobs:
         with:
           distribution: zulu
           java-version: 17
+      - name: Ukloni skrivene API pozive
+        run: |
+          python3 - <<'EOF'
+          import re, pathlib
+          base = pathlib.Path("app/src/main/java/org/lineageos/tv/launcher")
+          for name in ["SleepTimer.kt", "SystemOptionsActivity.kt", "utils/AppManager.kt"]:
+              f = base / name
+              s = f.read_text()
+              s = re.sub(r"(context\.getSystemService\(PowerManager::class\.java\)|pm)\.goToSleep\(.*?\n\s*0\s*\)", "Unit", s, flags=re.S)
+              s = s.replace("import android.view.WindowManagerGlobal\n", "")
+              s = s.replace("val wm = WindowManagerGlobal.getWindowManagerService()", "")
+              s = s.replace("wm?.showGlobalActions()", "")
+              s = s.replace("app.isSignedWithPlatformKey", "false")
+              f.write_text(s)
+          EOF
       - run: ./gradlew :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
